@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Performance Intelligence System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #e2e8f0;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        h1 { text-align: center; }
+
+        .subtitle {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        .top-links {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        a { color: #60a5fa; text-decoration: none; }
+
+        .logout {
+            background: #ef4444;
+            padding: 6px 12px;
+            border-radius: 6px;
+            color: white;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .box {
+            background: #334155;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .status {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .high { background: #ef4444; }
+        .medium { background: #f59e0b; }
+        .low { background: #22c55e; }
+
+        .insight {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #38bdf8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #2563eb;
+            padding: 10px;
+        }
+
+        td {
+            padding: 10px;
+            text-align: center;
+        }
+
+        tr:nth-child(even) {
+            background: #1e293b;
+        }
+
+        .chart-container {
+            width: 400px;
+            height: 260px;
+            margin: auto;
+        }
+
+        .chart-grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            opacity: 0.85;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Student Performance Intelligence System</h1>
+    <p class="subtitle">Risk Monitoring, Intervention Tracking and Progress Evaluation</p>
+
+    <div class="top-links">
+        <div>
+            <a href="/predict">Back</a> |
+            <a href="/">Home</a>
+        </div>
+        <a href="/logout" class="logout">Logout</a>
+    </div>
+
+    {% if data %}
+    <div class="card">
+        <h3>Current Risk Status</h3>
+        <span class="status 
+        {% if data[-1][8]=='High Risk' %}high
+        {% elif data[-1][8]=='Medium Risk' %}medium
+        {% else %}low{% endif %}">
+            {{ data[-1][8] }}
+        </span>
+        <p>Risk Probability: <b>{{ data[-1][9] }}%</b></p>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <h3>Performance Overview</h3>
+        <div class="grid">
+            <div class="box">Total Records<br><b>{{ total }}</b></div>
+            <div class="box">High Risk<br><b>{{ high }}</b></div>
+            <div class="box">Medium Risk<br><b>{{ medium }}</b></div>
+            <div class="box">Low Risk<br><b>{{ low }}</b></div>
+            <div class="box">Success Rate<br><b>{{ success_rate }}%</b></div>
+        </div>
+    </div>
+
+    {% if data %}
+    <div class="card">
+        <h3>System Insight</h3>
+        <div class="insight">
+
+            {% if data[-1][9] < data[0][9] %}
+                Risk has 
+                <span style="color:#4ade80;font-weight:bold;">decreased</span>
+                from <b>{{ data[0][9] }}%</b> to <b>{{ data[-1][9] }}%</b>.
+            {% elif data[-1][9] > data[0][9] %}
+                Risk has 
+                <span style="color:#f87171;font-weight:bold;">increased</span>
+                from <b>{{ data[0][9] }}%</b> to <b>{{ data[-1][9] }}%</b>.
+            {% else %}
+                Risk remains unchanged at <b>{{ data[-1][9] }}%</b>.
+            {% endif %}
+
+            <br><br>
+
+            <b>Reason:</b> 
+            {% if insight_reason and "-" not in insight_reason %}
+                {{ insight_reason }}
+            {% else %}
+                Academic factors like attendance, marks and behavior are influencing the risk.
+            {% endif %}
+
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <h3>Visual Analysis</h3>
+
+        <div class="chart-grid">
+            <div class="chart-container">
+                <canvas id="trendChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="impactChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    {% if data %}
+    <div class="card">
+        <h3>Recommended Intervention</h3>
+        <div class="insight">
+            {{ data[-1][10] }}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <h3>Prediction History</h3>
+
+        <table>
+            <tr>
+                <th>Date</th>
+                <th>Risk</th>
+                <th>Probability</th>
+                <th>Reason</th>
+                <th>Feedback</th>
+            </tr>
+
+            {% for row in data %}
+            <tr>
+                <td>
+                {% if row[13] and row[13] != "None" %}
+                    {{ row[13].split('.')[0] }}
+                {% else %}
+                    -
+                {% endif %}
+                </td>
+
+                <td>{{ row[8] }}</td>
+                <td>{{ row[9] }}%</td>
+
+                <td>
+                {% if row[12] and "-" not in row[12] %}
+                    {{ row[12] }}
+                {% else %}
+                    Academic factors influencing risk
+                {% endif %}
+                </td>
+
+                <td>
+                    {% if row[11] == "Pending" %}
+                    <form action="/update_feedback" method="POST">
+                        <input type="hidden" name="id" value="{{ row[0] }}">
+                        <button name="feedback" value="Improved">✓ Improved</button>
+                        <button name="feedback" value="Not Improved">✗ Not Improved</button>
+                    </form>
+                    {% else %}
+                        <b>{{ row[11] }}</b>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+</div>
+
+<script>
+window.onload = function() {
+
+    let labels = [
+        {% for row in data %}
+            "{{ row[13].split('.')[0] if row[13] else '' }}",
+        {% endfor %}
+    ];
+
+    let probs = [
+        {% for row in data %}
+            {{ row[9] if row[9] else 0 }},
+        {% endfor %}
+    ];
+
+    let improved = Number("{{ improved }}") || 0;
+    let not_improved = Number("{{ not_improved }}") || 0;
+
+    new Chart(document.getElementById("trendChart"), {
+        type: "line",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Risk %",
+                data: probs,
+                borderColor: "#818cf8",
+                backgroundColor: "rgba(129,140,248,0.2)",
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+    new Chart(document.getElementById("impactChart"), {
+        type: "doughnut",
+        data: {
+            labels: ["Improved", "Not Improved"],
+            datasets: [{
+                data: [improved, not_improved],
+                backgroundColor: ["#4ade80", "#fb7185"]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "70%",
+            plugins: {
+                datalabels: {
+                    color: "#fff",
+                    font: {
+                        weight: "bold",
+                        size: 14
+                    },
+                    formatter: function(value, context) {
+                        let total = context.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                        let percent = total ? ((value / total) * 100).toFixed(1) : 0;
+                        return percent + "%";
+                    }
+                }
+            }
+        },
+        plugins: [ChartDataLabels]
+    });
+
+};
+</script>
+
+</body>
+</html>

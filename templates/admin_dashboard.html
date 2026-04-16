@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Intelligence Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI';
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #e2e8f0;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .box {
+            background: #334155;
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        .box b {
+            font-size: 22px;
+        }
+
+        .search {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #2563eb;
+            padding: 12px;
+        }
+
+        td {
+            padding: 10px;
+            text-align: center;
+        }
+
+        tr:nth-child(even) {
+            background: #1e293b;
+        }
+
+        tr:hover {
+            background: #334155;
+        }
+
+        .high {
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+        .medium {
+            color: #f59e0b;
+            font-weight: bold;
+        }
+
+        .low {
+            color: #22c55e;
+            font-weight: bold;
+        }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .logout {
+            background: #ef4444;
+            padding: 8px 14px;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .logout:hover {
+            background: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Student Intelligence Dashboard</h1>
+    <p class="subtitle">Comprehensive Monitoring of Student Performance and Risk</p>
+
+    <!-- ✅ FIXED: LOGOUT BUTTON -->
+    <div class="header-bar">
+        <div></div>
+        <a href="/logout" class="logout">Logout</a>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="card">
+        <div class="grid">
+            <div class="box">Total Students<br><b>{{ total }}</b></div>
+            <div class="box">High Risk Students<br><b>{{ high }}</b></div>
+            <div class="box">Medium Risk Students<br><b>{{ medium }}</b></div>
+            <div class="box">Low Risk Students<br><b>{{ low }}</b></div>
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card">
+        <h3>Student Records</h3>
+
+        <input type="text" id="searchInput" class="search" placeholder="Search Student ID...">
+
+        <table id="dataTable">
+            <tr>
+                <th>ID</th>
+                <th>Attendance</th>
+                <th>Marks</th>
+                <th>Assignments</th>
+                <th>Participation</th>
+                <th>Fee Status</th>
+                <th>Behavior</th>
+                <th>Risk</th>
+                <th>Probability (%)</th>
+            </tr>
+
+            {% for row in data %}
+            <tr>
+                <td>{{ row[0] }}</td>
+                <td>{{ row[1] }}</td>
+                <td>{{ row[2] }}</td>
+                <td>{{ row[3] }}</td>
+                <td>{{ row[4] }}</td>
+                <td>{{ row[5] }}</td>
+                <td>{{ row[6] }}</td>
+
+                <td class="
+                    {% if row[7]=='High Risk' %}high
+                    {% elif row[7]=='Medium Risk' %}medium
+                    {% else %}low{% endif %}
+                ">
+                    {{ row[7] }}
+                </td>
+
+                <td>{{ row[8] }}%</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+</div>
+
+<script>
+document.getElementById("searchInput").addEventListener("keyup", function() {
+    let value = this.value.toLowerCase().trim();
+    let rows = document.querySelectorAll("#dataTable tr");
+
+    rows.forEach((row, index) => {
+        if(index === 0) return;
+
+        let idCell = row.cells[0].innerText.toLowerCase();
+
+        if (value === "") {
+            row.style.display = "";
+        } else {
+            row.style.display = (idCell === value) ? "" : "none";
+        }
+    });
+});
+</script>
+</body>
+</html>

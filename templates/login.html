@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="login-container">
+
+    <!-- Student Login -->
+    <div class="login-card">
+        <h3>Student Login</h3>
+
+        <input type="text" placeholder="Student ID">
+
+        <input type="password" id="studentPassword" placeholder="Password">
+
+        <label class="show-pass">
+            <input type="checkbox" onclick="togglePassword('studentPassword')">
+            Show Password
+        </label>
+
+        <button>Login</button>
+    </div>
+
+    <!-- Admin Login -->
+    <div class="login-card">
+        <h3>Admin Login</h3>
+
+        <input type="text" placeholder="Username">
+
+        <input type="password" id="adminPassword" placeholder="Password">
+
+        <label class="show-pass">
+            <input type="checkbox" onclick="togglePassword('adminPassword')">
+            Show Password
+        </label>
+
+        <button>Login</button>
+    </div>
+
+</div>
+
+<script>
+function togglePassword(id) {
+    let input = document.getElementById(id);
+    input.type = (input.type === "password") ? "text" : "password";
+}
+</script>
+
+{% endblock %}

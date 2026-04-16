@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Prediction Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="result-container">
+
+    <h1>Prediction Result</h1>
+
+    <div class="result-box">
+        <h2 class="risk {{ 'high' if prediction == 'High Risk' else 'low' }}">
+            {{ prediction }}
+        </h2>
+
+        <p class="probability">Risk Probability: {{ prob }}%</p>
+    </div>
+
+    <div class="suggestions">
+        <h3>Suggestions</h3>
+        <p>{{ suggestion }}</p>
+    </div>
+
+    <!-- FEATURE IMPORTANCE -->
+    <div class="importance">
+        <h3>Feature Importance</h3>
+
+        {% for feature, value in importance %}
+        <div style="margin-bottom:15px;">
+            
+            <div style="display:flex; justify-content:space-between;">
+                <span>{{ feature }}</span>
+                <span>{{ (value * 100) | round(1) }}%</span>
+            </div>
+
+            <div style="background:#334155; height:12px; border-radius:10px; overflow:hidden;">
+                <div style="
+                    width: {{ value * 100 }}%;
+                    min-width: 20px;
+                    height:100%;
+                    background:#3b82f6;
+                    border-radius:10px;">
+                </div>
+            </div>
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="actions">
+        <a href="/predict" class="btn">⬅ Back</a>
+        <a href="/student_dashboard" class="btn secondary">📊 Dashboard</a>
+    </div>
+
+</div>
+
+</body>
+</html>

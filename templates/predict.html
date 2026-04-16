@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="predict-container">
+
+    <!-- LEFT IMAGE WITH LIGHT BOX -->
+<div class="predict-left">
+
+    <div class="image-box">
+        <img src="{{ url_for('static', filename='students.png') }}">
+    </div>
+
+    <div class="image-footer">
+        © 2026 Smart Retention System | Student Performance Analysis
+    </div>
+
+</div>
+    <!-- RIGHT FORM -->
+    <div class="predict-right">
+        <div class="predict-card">
+            <h2>Predict Student Risk</h2>
+
+            <form method="POST">
+                <input name="attendance" type="number" required placeholder="Attendance">
+                <input name="marks" type="number" required placeholder="Marks">
+                <input name="assignments" type="number" required placeholder="Assignments">
+                <input name="participation" type="number" required placeholder="Participation">
+                <input name="feestatus" type="number" required placeholder="Fee Status (0/1)">
+                <input name="behaviorscore" type="number" required placeholder="Behavior Score">
+
+                <button type="submit">Predict Risk</button>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
