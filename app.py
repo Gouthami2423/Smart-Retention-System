@@ -152,7 +152,6 @@ def predict():
         else:
             result = "Low Risk"
 
-        # ---------------- SHAP FIX ----------------
         features = ['Attendance', 'Marks', 'Assignments', 'Participation', 'Fee Status', 'Behavior']
 
         try:
@@ -210,7 +209,6 @@ def predict():
             reason_text = "Model could not generate explanation"
             shap_vals = np.zeros(6)
 
-        # ---------------- SUGGESTIONS (UNCHANGED) ----------------
         input_values = np.array([attendance, marks, assignments, participation, feestatus, behaviorscore])
         input_norm = input_values / (np.sum(input_values) + 1e-6)
 
@@ -356,7 +354,6 @@ def dashboard():
     conn = get_conn()
     cur = conn.cursor()
 
-    # ✅ GET ALL STUDENTS (ALL 50)
     cur.execute("SELECT * FROM student_master")
     students = cur.fetchall()
 
@@ -373,7 +370,6 @@ def dashboard():
         fee = s[5]
         behavior = s[6]
 
-        # ✅ CHECK IF PREDICTION EXISTS
         cur.execute("""
         SELECT risk, probability
         FROM student_progress
@@ -385,12 +381,12 @@ def dashboard():
         latest = cur.fetchone()
 
         if latest:
-            # ✅ USE STORED PREDICTION
+        
             risk = latest[0]
             prob_percent = latest[1]
 
         else:
-            # ✅ CALCULATE ONLY IF NO PREDICTION
+         
             data = np.array([[attendance, marks, assignments,
                               participation, fee, behavior, 0]])
 
@@ -406,7 +402,7 @@ def dashboard():
             else:
                 risk = "Low Risk"
 
-        # ✅ COUNT
+        
         if prob_percent >= 75:
             high += 1
         elif prob_percent >= 50:
@@ -414,7 +410,6 @@ def dashboard():
         else:
             low += 1
 
-        # ✅ KEEP UI SAME
         processed_data.append((
             student_id,
             attendance,
